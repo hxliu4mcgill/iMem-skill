@@ -38,14 +38,17 @@ def main():
                            APPDATA=str(home), LOCALAPPDATA=str(home))
                 instructions = home / "AGENTS.md"
                 for label, prompt, present, absent in (
-                    ("Basic", basic, basic_marker, (smart_marker,)),
-                    ("Smart", smart.replace(placeholder, categories), smart_marker, (basic_marker,)),
-                    ("Smart fresh", None, smart_marker, (basic_marker,)),
-                    ("Revoked (replace)", basic, basic_marker, (smart_marker,)),
-                    ("Revoked (remove)", "", None, (basic_marker, smart_marker)),
+                    ("No Setup Prompt", "", (), (basic_marker, smart_marker)),
+                    ("Basic", basic, (basic_marker,), (smart_marker,)),
+                    ("Smart empty", smart.replace(placeholder, ""), (smart_marker,), (basic_marker, placeholder, categories)),
+                    ("Smart unchanged", smart, (smart_marker, placeholder), (basic_marker, categories)),
+                    ("Smart", smart.replace(placeholder, categories), (smart_marker, categories), (basic_marker, placeholder)),
+                    ("Smart fresh", None, (smart_marker, categories), (basic_marker, placeholder)),
+                    ("Revoked (replace)", basic, (basic_marker,), (smart_marker,)),
+                    ("Revoked (remove)", "", (), (basic_marker, smart_marker)),
                 ):
                     if prompt == "":
-                        instructions.unlink()
+                        instructions.unlink(missing_ok=True)
                     elif prompt is not None:
                         instructions.write_text(prompt, encoding="utf-8")
                     command = [codex, "debug", "prompt-input", "Synthetic local loader probe"]
@@ -53,7 +56,7 @@ def main():
                                           encoding="utf-8", errors="replace", timeout=30)
                     if proc.returncode:
                         raise SystemExit(f"BLOCKED: debug prompt-input exited {proc.returncode}; no model run")
-                    assert present is None or present in proc.stdout, label
+                    assert all(marker in proc.stdout for marker in present), label
                     assert all(marker not in proc.stdout for marker in absent), label
                     print(f"{language} {attempt} {label}: observed expected instruction state in fresh debug process")
     print("Codex local loader probe passed; model behavior, authorization and tool calls remain unverified")

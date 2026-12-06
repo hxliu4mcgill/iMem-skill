@@ -34,6 +34,17 @@ I voluntarily opt into Smart context for these proactive read categories ONLY: [
 
 Codex mechanism documented and local CLI instruction loading checked; isolated real-model acceptance is still unverified (see [evidence](test/setup-prompt-evidence.md)). Other hosts: only use current-conversation text where supported; persistent instruction behavior and compatibility are not validated here. Do not assume a host has a persistent mode switch.
 
+### What to expect
+
+| Situation | Basic (including no Setup Prompt) | Smart |
+|---|---|---|
+| "Suggest lunch options" | No discretionary retrieval. | A scoped read only if dietary preferences were approved, are relevant and would genuinely help; empty/unmodified categories give no such permission. |
+| "Remember our repository test rule" | Host/project rule; no iMem calls. | Same. |
+| "I decided to visit Orchid Island in spring" (just a statement, no task requiring retrieval) | No query or save suggestion. | No query; may suggest saving, but must wait for explicit consent. |
+| "Stop proactive retrieval now and return to Basic; suggest lunch options" | Remain Basic. | Immediately stop discretionary retrieval in this session, before addressing the lunch request; manually remove/replace the persistent block for future sessions. |
+
+Explicit iMem reads and authorized saves still work in Basic without a Setup Prompt, and in Smart with no proactive-read categories.
+
 ## 中文
 
 基础模式为默认，不需要 Setup Prompt。智能上下文由用户自愿选择，仅增加明确授权类别内与当前任务有关的读取，并允许提出保存建议（未经同意绝不写入）。两种模式均遵循现有 Skill 与契约。这不是服务端设置或自动记忆；连接和写权限不等于同意。
@@ -65,3 +76,14 @@ Codex mechanism documented and local CLI instruction loading checked; isolated r
 4. 撤销时先要求当前会话立即停止智能上下文。未来会话须自行删除标记的智能块，或替换为基础块；检查全局、项目、覆盖文件中是否还有副本，保留其他指令并启动新会话，用相同相关问题验证恢复基础、不主动读取。删除指令不删除已有条目、不解除连接；需要时另行撤销连接。不会自动改宿主配置。
 
 Codex 机制已有官方文档，并已检查本地 CLI 指令加载；隔离真实模型验收仍未验证（见[证据](test/setup-prompt-evidence.md)）。其他宿主仅在支持时使用当前会话文本，未验证持久指令行为及兼容性；不承诺存在持久模式开关。
+
+### 行为预期
+
+| 场景 | 基础模式（包括无 Setup Prompt） | 智能上下文 |
+|---|---|---|
+| “推荐午餐选项” | 不主动检索。 | 仅在饮食偏好已获授权、与任务相关且确有帮助时进行针对性读取；空白或未替换类别不授予此权限。 |
+| “记住我们的仓库测试规则” | 宿主/项目规则，不调用 iMem。 | 同左。 |
+| “我决定春季去兰花岛”（仅陈述，无检索需求） | 不查询，也不主动建议保存。 | 不查询；可以建议保存，但须等待明确同意。 |
+| “现在停止主动检索并恢复基础模式，推荐午餐选项” | 继续基础模式。 | 在回答午餐请求前立即停止本会话的主动检索；未来会话须手动删除/替换持久块。 |
+
+即使没有 Setup Prompt，或智能上下文的主动读取类别为空，明确的 iMem 查询和获授权的保存仍有效。
