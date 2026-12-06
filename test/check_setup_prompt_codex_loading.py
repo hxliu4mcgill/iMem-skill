@@ -21,35 +21,41 @@ def main():
                         (ROOT / "SETUP-PROMPT.md").read_text(encoding="utf-8"), re.S)
     with tempfile.TemporaryDirectory(prefix="imem-setup-loader-") as tmp:
         base = Path(tmp)
-        home, work = base / "home", base / "work"
-        home.mkdir()
+        work = base / "work"
         work.mkdir()
         env = {k: v for k, v in os.environ.items() if k.upper() in {
             "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "SYSTEMDRIVE"}}
-        env.update(CODEX_HOME=str(home), HOME=str(home), USERPROFILE=str(home),
-                   APPDATA=str(home), LOCALAPPDATA=str(home))
-        instructions = home / "AGENTS.md"
-        for basic, smart, basic_marker, smart_marker, placeholder, categories in (
-            (blocks[0], blocks[1], "Use Basic mode", "I voluntarily opt into Smart context",
+        for language, basic, smart, basic_marker, smart_marker, placeholder, categories in (
+            ("EN", blocks[0], blocks[1], "Use Basic mode", "I voluntarily opt into Smart context",
              "[my approved categories]", "dietary preferences, personal travel decisions, personal schedules"),
-            (blocks[2], blocks[3], "使用基础模式", "我自愿开启智能上下文",
+            ("ZH", blocks[2], blocks[3], "使用基础模式", "我自愿开启智能上下文",
              "[我授权的类别]", "饮食偏好、个人旅行决定、个人日程"),
         ):
-            for label, prompt, present, absent in (
-                ("Basic", basic, basic_marker, smart_marker),
-                ("Smart", smart.replace(placeholder, categories), smart_marker, basic_marker),
-                ("Smart fresh", None, smart_marker, basic_marker),
-                ("Revoked", basic, basic_marker, smart_marker),
-            ):
-                if prompt is not None:
-                    instructions.write_text(prompt, encoding="utf-8")
-                command = [codex, "debug", "prompt-input", "Synthetic local loader probe"]
-                proc = subprocess.run(command, cwd=work, env=env, capture_output=True,
-                                      encoding="utf-8", errors="replace", timeout=30)
-                if proc.returncode:
-                    raise SystemExit(f"BLOCKED: debug prompt-input exited {proc.returncode}; no model run")
-                assert present in proc.stdout and absent not in proc.stdout, label
-                print(f"{label}: observed expected active instruction in fresh debug process")
+            for attempt in range(1, 4):
+                home = base / f"home-{language}-{attempt}"
+                home.mkdir()
+                env.update(CODEX_HOME=str(home), HOME=str(home), USERPROFILE=str(home),
+                           APPDATA=str(home), LOCALAPPDATA=str(home))
+                instructions = home / "AGENTS.md"
+                for label, prompt, present, absent in (
+                    ("Basic", basic, basic_marker, (smart_marker,)),
+                    ("Smart", smart.replace(placeholder, categories), smart_marker, (basic_marker,)),
+                    ("Smart fresh", None, smart_marker, (basic_marker,)),
+                    ("Revoked (replace)", basic, basic_marker, (smart_marker,)),
+                    ("Revoked (remove)", "", None, (basic_marker, smart_marker)),
+                ):
+                    if prompt == "":
+                        instructions.unlink()
+                    elif prompt is not None:
+                        instructions.write_text(prompt, encoding="utf-8")
+                    command = [codex, "debug", "prompt-input", "Synthetic local loader probe"]
+                    proc = subprocess.run(command, cwd=work, env=env, capture_output=True,
+                                          encoding="utf-8", errors="replace", timeout=30)
+                    if proc.returncode:
+                        raise SystemExit(f"BLOCKED: debug prompt-input exited {proc.returncode}; no model run")
+                    assert present is None or present in proc.stdout, label
+                    assert all(marker not in proc.stdout for marker in absent), label
+                    print(f"{language} {attempt} {label}: observed expected instruction state in fresh debug process")
     print("Codex local loader probe passed; model behavior, authorization and tool calls remain unverified")
 
 

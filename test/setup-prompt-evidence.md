@@ -33,7 +33,7 @@ The 144 fixtures are deterministic scripted expected calls, not repeated indepen
 | `python tools/sync_plugin_skill.py --check` | Mirrors synchronized |
 | `node --check plugins/imem-dsh/index.js`; `node test/check_deepseek_harness_runtime.mjs` | Pass |
 | `npm pack ./plugins/imem-dsh --dry-run`; offline pack + install + runtime test from installed package | Pass, 9 files, 0.2.1 candidate only |
-| `python test/check_setup_prompt_codex_loading.py` | Actual local CLI loader: EN Basic, Smart, Smart fresh process unchanged, revoked Basic; ZH same. 8/8 fresh debug processes contain expected active marker, absence of other marker. No model or MCP. |
+| `python test/check_setup_prompt_codex_loading.py` | Actual local CLI loader: EN/ZH × three disposable homes × Basic, Smart, Smart fresh unchanged, revoked by Basic replacement, revoked by removal. 30/30 fresh debug processes show expected active marker(s) or their absence. No model or MCP. |
 
 Mechanism source: [official Codex AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md), checked 2026-12-07. Global home can be set with CODEX_HOME; nonempty global override takes precedence; project chain and byte limit apply; instruction chain rebuilt per run. Local probe observes model-visible input through `codex debug prompt-input`, rather than inferring load from files. It does not validate live sessions, project override combinations or tool behavior. Actual new-session behavioral persistence/revocation is unverified.
 
