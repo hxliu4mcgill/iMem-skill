@@ -205,29 +205,26 @@ Provider。
 
 在 DeepSeek Harness Desktop 中：
 
-1. 打开**插件**，选择**添加插件**。
-2. 输入 `dsh-plugin-imem`，然后选择**安装**。
-3. Windows 用户新建或编辑 `%USERPROFILE%\.dsh\.env`；macOS 和 Linux 用户编辑
-   `~/.dsh/.env`，加入：
+1. 打开**插件**，选择**添加插件**，输入 `dsh-plugin-imem`。
+2. 核对已安装包的版本，完全退出并重新启动 DSH。
+3. 若插件有账号区域，选择**连接 iMem**，在浏览器中确认所需访问权限。
+   OAuth 授权及刷新由 DSH 管理；连接不代表允许自动保存或召回。
+4. 若没有账号区域（旧版 DSH），使用 Personal API Key 回退：在 Windows 的
+   `%USERPROFILE%\.dsh\.env` 或 macOS/Linux 的 `~/.dsh/.env` 中配置
+   `IMEM_API_KEY=your-api-key`，也可在 DSH credential store 的 refs 下添加
+   该 Key 并保留其他配置。重启 DSH 后新建会话。
 
-   ```dotenv
-   IMEM_API_KEY=your-api-key
-   ```
+CLI / Web profile：
 
-4. 完全退出并重新启动 DeepSeek Harness，然后新建会话。
-
-如果使用 CLI / Web profile：
-
-```powershell
-$env:IMEM_API_KEY = "your-api-key"
+```bash
 dsh plugin --profile web add dsh-plugin-imem
 dsh web
 ```
 
-这个 bundle 会同时安装 canonical iMem Skill，并注册需要认证的 Streamable HTTP MCP
-连接。密钥由 DSH credential provider 解析，不会存入安装包。请勿提交 `.dsh/.env`，
-也不要向他人公开该文件。源码和包配置位于
-[`plugins/imem-dsh/`](plugins/imem-dsh/)。
+根据宿主能力使用账号区域或 API Key 回退。连接器仅注册一个名为 `imem` 的
+认证 Streamable HTTP MCP 服务，同时安装 canonical Skill，不要重复注册。
+请妥善保管凭据。有关 0.2.1 候选版、兼容方式及发布验证门槛，见
+[DSH 包说明](plugins/imem-dsh/)；不要假设 npm latest 已含本次审核的 P0 Skill。
 
 ### 仅连接 MCP
 
@@ -263,7 +260,7 @@ Direct MCP 同样遵循意图边界，可通过 tools/list 或 `imem_health` 只
 
 推荐的远程模式只需要：
 
-- iMem 账号与 Personal API Key
+- iMem 账号与 Personal API Key（DSH 托管 OAuth 路径无需 API Key）
 - 支持 Streamable HTTP MCP 和本地 Skill 的 Agent 宿主
 - 可以访问 `https://imem.xin/mcp`
 
@@ -277,7 +274,7 @@ Direct MCP 同样遵循意图边界，可通过 tools/list 或 `imem_health` 只
 | Claude Code | 已完成 GitHub Marketplace Plugin 打包；待实机安装验证 |
 | WorkBuddy / CodeBuddy | 已完成兼容的 GitHub Marketplace Plugin 打包；待实机安装验证 |
 | Hermes Agent | 已提供 Skill 直装与远程 MCP 安装说明；待实机安装验证 |
-| DeepSeek Harness | 已完成原生 DSH bundle 打包和隔离 profile 安装验证 |
+| DeepSeek Harness | 托管连接器候选包已打包、隔离合成及本地包安装验证；Desktop 账号/浏览器验证待完成 |
 | 其他 Streamable HTTP MCP 宿主 | 协议兼容，尚未验证 |
 | OpenCode、Cursor | 计划验证 |
 
@@ -287,12 +284,12 @@ Direct MCP 同样遵循意图边界，可通过 tools/list 或 `imem_health` 只
 
 ```text
 Skill 版本：v0.3.1
-DeepSeek Harness 包版本：v0.1.1
+DeepSeek Harness 候选包版本：v0.2.1
 Skill 名称：imem-skill
 生产 MCP：https://imem.xin/mcp
 支持的 MCP 兼容基线：2026-11-02
-认证方式：Personal API Key Bearer Token
-OAuth：pending
+普通 Plugin 兼容基线：Personal API Key Bearer Token
+DSH 连接器：宿主支持时使用 OAuth，否则为 API Key 回退
 ```
 
 已部署服务可能公布更新的合同版本。服务端必须提供
@@ -335,6 +332,7 @@ python test/check_package_boundary.py
 python test/check_remote_mcp_contract.py
 python test/check_plugin_package.py
 python test/check_deepseek_harness_package.py
+node test/check_deepseek_harness_runtime.mjs
 python test/check_intent_routing.py
 python tools/sync_plugin_skill.py --check
 
@@ -428,12 +426,12 @@ dsh plugin --profile web remove dsh-plugin-imem
 
 - 项目仍处于实验阶段。
 - 本仓库不部署 iMem 服务，也不签发 API Key。
-- OAuth 尚未实现；当前使用用户自行创建的 Personal API Key。
+- 普通 Plugin/Skill 的兼容基线仍为用户自行创建的 Personal API Key。DSH 候选包保留已发布连接器的 OAuth 及 API Key 回退；npm 正式发布及真实 Desktop OAuth 验证仍待完成。
 - 提醒发送渠道取决于已部署服务。
 - Codex 是当前经过线上实机验证的 Agent 路径。
 - Claude Code 已完成安装包和静态契约实现；仍需在安装了 Claude Code 的环境中实机验证。
 - WorkBuddy / CodeBuddy Marketplace 入口和 Hermes 安装路径已实现；仍待实机安装验证。
-- DeepSeek Harness 原生 bundle 已完成打包、静态校验和隔离 profile 安装验证。
+- DeepSeek Harness 原生 bundle 已完成打包和静态校验；连接器候选版包含隔离合成测试，真实 Desktop OAuth 流程仍待独立验证。
 
 ## 安全
 

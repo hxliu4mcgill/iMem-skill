@@ -28,6 +28,7 @@ REQUIRED_FILES = [
     ROOT / "contracts" / "package-sources.json",
     ROOT / "contracts" / "remote-mcp.json",
     ROOT / "plugins" / "imem-dsh" / "package.json",
+    ROOT / "plugins" / "imem-dsh" / "index.js",
     ROOT / "plugins" / "imem-dsh" / "cordis.patch.yml",
     ROOT / "plugins" / "imem-dsh" / "README.md",
     ROOT / "plugins" / "imem-dsh" / "skills" / "imem-skill" / "SKILL.md",
@@ -128,6 +129,7 @@ def main() -> int:
             "check_plugin_package.py",
             "check_remote_mcp_contract.py",
             "check_deepseek_harness_package.py",
+            "check_deepseek_harness_runtime.mjs",
             "py_compile",
         ]:
             if required not in text:
