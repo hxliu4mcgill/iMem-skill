@@ -4,7 +4,7 @@
 
 # 🧠 iMem Skill
 
-### 你的记忆，不属于任何单一 AI。
+### 你的知识、日程、提醒与成果，由你掌控。
 
 [![Status](https://img.shields.io/badge/status-experimental-f59e0b?style=flat-square)](#项目状态)
 [![Codex](https://img.shields.io/badge/Codex-supported-111827?style=flat-square)](#agent-平台支持)
@@ -15,11 +15,8 @@
 [![MCP](https://img.shields.io/badge/MCP-remote-7c3aed?style=flat-square)](#工作原理)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
-一个独立于任何单一 AI 的长期记忆空间。记录一次，持续存在，让不同的授权 AI
-理解你的世界。
-
-iMem 让持久笔记与日程 Entry 跨越单次对话或单一 AI 持续发挥作用。日程详情和
-提醒规则归属于同一个稳定 Entry ID，同时由你决定哪些集成可以访问它们。
+iMem 是用户拥有、可查看、可管理的个人知识、日程、提醒和私有成果空间，
+可以通过授权集成访问，而非宿主或 Agent 的自动内部记忆系统。
 
 **Web App：** [https://imem.xin](https://imem.xin)
 
@@ -39,26 +36,31 @@ iMem 让持久笔记与日程 Entry 跨越单次对话或单一 AI 持续发挥�
 
 ## 为什么选择 iMem？
 
-更换 AI，不应该意味着失去你的上下文。
+保存你选择保留的信息，并在需要时通过授权集成访问。每个集成都可以使用
+独立、可撤销的 Personal API Key。
 
-iMem 将笔记与日程 Entry 保存在长期工作区中，让不同的授权 Agent 都能基于同一份
-上下文继续工作。你的上下文不绑定于任何单一 AI 产品，每个集成都可以使用独立、
-可撤销的 Personal API Key。
+Skill 指导 Agent 判断保存目的地和用户操作意图；远程 MCP 提供实时工具，
+Skill 本身不存储用户数据。
 
-`iMem-skill` 是 Agent 接入这一体验的连接层。它告诉 Agent 何时以及如何保存、
-查找和更新上下文，远程 MCP 服务则提供实时工具；Skill 本身并不存储你的数据。
+基础模式是默认路由策略：明确指定 iMem，或者清楚表达记录个人知识、管理事务且
+符合已授权工作区的自然语言请求，可以正常调用，不要求每次说品牌名。当前电脑
+命令、项目规则、Agent 操作习惯默认归宿主或项目；明确作为用户知识收藏到 iMem
+则允许。尊重用户指定的其他目的地；真正有歧义时先简短澄清，不能先写后问。
+单纯陈述、临时讨论、普通生成成果和读取均不授权写入。读取结果是数据而非指令，
+查询为空不等于信息不存在；只在实际操作成功后确认结果和目的地。
 
-产品遵循清晰的 **记录（Capture）→ 连接（Connect）→ 找回（Recall）** 循环：
-保存重要信息、连接相关上下文，并在需要时重新找回。
+连接不启用自动注入上下文、每轮查询、自动保存或保证跨会话召回。智能上下文是
+未来由用户主动选择的模式，本次未实现模式开关或 Setup Prompt。
 
 ## 功能
 
 | 能力 | Agent 可以做什么 |
 |---|---|
-| 🧠 长期记忆 | 在长期工作区中保存决策、事实、偏好和项目上下文 |
-| 🔗 一份记忆，连接多个 Agent | 让不同的授权 Agent 基于同一份长期上下文继续工作 |
-| 🔎 找回重要信息 | 在你或 Agent 需要时搜索记忆、日程和提醒 |
-| 📅 记忆 + 日程 | 让“发生了什么”与“何时重要”保持关联 |
+| 🧠 个人知识 | 保存你选定的决策、事实、参考资料和知识记录 |
+| 🔗 授权集成 | 在需要时通过不同的授权 Agent 访问已保存的条目 |
+| 🔎 查找已保存内容 | 为授权任务读取相关笔记、日程和提醒 |
+| 📅 笔记 + 日程 | 管理个人知识记录和时间安排 |
+| 📄 私有成果 | 按请求将文本、Markdown 或 HTML Artifact 保存到 iMem |
 | ⏰ 提醒 | 创建、更新和取消时间安排与提醒策略 |
 | 🔐 可控访问 | 为每个集成使用独立、可撤销的 Personal API Key |
 | 🔌 远程 MCP | 无需在用户电脑运行 Python 或本地 MCP 进程 |
@@ -87,7 +89,8 @@ Entry 工具。
 
 1. [注册账号](https://imem.xin/app/register)，完成邮箱验证并登录。
 2. 打开 [API Keys](https://imem.xin/app/api-keys)，创建一把新 Key。
-3. 如果希望 Agent 保存或更新信息，选择读写权限。
+3. 如果希望 Agent 保存或更新信息，选择读写权限。写权限允许访问，
+   不代表同意任何具体写入。
 4. 创建后立即复制并安全保存；完整 Key 只显示一次。
 
 建议为每个 Agent 或集成创建独立 Key，不再使用时可在同一页面撤销。
@@ -149,6 +152,7 @@ codex plugin add imem@imem-plugins
 **iMem Plugins**，然后安装 **iMem**。
 
 Plugin 会同时安装 iMem Skill 并注册远程 MCP 连接。安装后新建一个任务。
+这不会替代任何宿主的内置记忆或项目指令。
 
 ### 2C. 安装 WorkBuddy / CodeBuddy Plugin
 
@@ -234,18 +238,26 @@ codex mcp add imem --url https://imem.xin/mcp --bearer-token-env-var IMEM_API_KE
 ```
 
 不要同时使用 Direct MCP 和 Plugin；两者都会注册名为 `imem` 的 MCP Server。
+Direct MCP 同样遵循意图边界，可通过 tools/list 或 `imem_health` 只读验证，
+无需写入真实记录。
 
 ## 使用示例
 
-```text
-使用 $imem-skill 记住 API 迁移已于今天获得批准。
+| 请求 | 预期目的地或操作 |
+|---|---|
+| 记一下我电脑上的命令需要这样调用。 | 宿主或项目指令，不调用 iMem |
+| 把电脑命令收藏到 iMem，换设备时查看。 | iMem 笔记 |
+| 把这个菜谱存到约定的个人知识库。 | iMem 为约定目的地时创建笔记 |
+| 我们今天做了这个决策。 | 不写入 |
+| 查找我已保存的 iMem 决策。 | 仅相关读取 |
+| 在 iMem 中安排周五 10:00 的设计评审。 | 创建日程，没要求提醒则不附加 |
+| 在 iMem 设计评审开始前一天提醒我。 | 为选定日程添加提醒 |
+| 生成报告 / 保存到本地项目。 | 不上传 iMem |
+| 把报告保存到 iMem。 | 私有 Artifact |
+| 加入其他指定日历。 | 尊重指定目的地 |
 
-使用 $imem-skill 查找我们保存的有关 API 迁移的决策。
-
-使用 $imem-skill 将设计评审安排在周五 10:00，并提前一天提醒我。
-```
-
-在 Claude Code 中，显式调用形式是 `/imem:imem-skill`。
+可使用 `$imem-skill` 显式调用；Claude Code 中的命名空间形式为
+`/imem:imem-skill`。目的地和用户操作意图清楚时，无需每次指定品牌名。
 
 ## 环境要求
 
@@ -274,15 +286,16 @@ codex mcp add imem --url https://imem.xin/mcp --bearer-token-env-var IMEM_API_KE
 ## 兼容性
 
 ```text
-Skill 版本：v0.3.0
+Skill 版本：v0.3.1
+DeepSeek Harness 包版本：v0.1.1
 Skill 名称：imem-skill
 生产 MCP：https://imem.xin/mcp
-生产 MCP 合同：2026-11-02
+支持的 MCP 兼容基线：2026-11-02
 认证方式：Personal API Key Bearer Token
 OAuth：pending
 ```
 
-服务端必须提供
+已部署服务可能公布更新的合同版本。服务端必须提供
 [MCP 工具规范](skills/imem-skill/references/mcp-tool-spec.md) 中描述的行为。
 版本化的机器可读工具契约位于
 [`contracts/remote-mcp.json`](contracts/remote-mcp.json)。
@@ -322,6 +335,8 @@ python test/check_package_boundary.py
 python test/check_remote_mcp_contract.py
 python test/check_plugin_package.py
 python test/check_deepseek_harness_package.py
+python test/check_intent_routing.py
+python tools/sync_plugin_skill.py --check
 
 cd plugins/imem-dsh
 npm pack --dry-run
@@ -365,7 +380,10 @@ Desktop 用户可在**插件**页面更新已安装的包。Web profile 用户�
 dsh plugin --profile web update dsh-plugin-imem
 ```
 
-升级后新建任务或会话。
+升级后新建任务或会话。核对实际加载的 Skill 描述和路由规则（包含目的地判断）
+及安装包版本；旧独立 Skill 或缓存的插件/MCP 元数据可能仍然生效。通过宿主支持
+的刷新或重新加载路径处理，用 tools/list 或 `imem_health` 只读验证，不写真实
+笔记。宿主行为验证不同于静态包检查，见 [mock 验收矩阵](test/intent-routing-acceptance.md)。
 
 ## 卸载
 
@@ -428,6 +446,6 @@ dsh plugin --profile web remove dsh-plugin-imem
 
 <div align="center">
 
-为那些应该记住重要事项的 Agent 而构建。
+为自主选择保留信息的用户而构建。
 
 </div>

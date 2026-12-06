@@ -1,7 +1,7 @@
 {
   "name": "imem",
-  "version": "0.3.0",
-  "description": "Create and manage durable note and schedule Entries through iMem.",
+  "version": "0.3.1",
+  "description": "Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.",
   "author": {
     "name": "hxliu4mcgill",
     "url": "https://github.com/hxliu4mcgill"
@@ -10,7 +10,7 @@
   "repository": "https://github.com/hxliu4mcgill/iMem-skill",
   "license": "MIT",
   "keywords": [
-    "memory",
+    "personal-knowledge",
     "schedule",
     "reminder",
     "mcp"
@@ -19,8 +19,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "iMem",
-    "shortDescription": "Durable note and schedule Entries",
-    "longDescription": "Give Codex an authorized iMem workspace for creating and managing note and schedule Entries with nested reminder rules.",
+    "shortDescription": "Your personal knowledge and schedule workspace",
+    "longDescription": "Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.",
     "developerName": "iMem",
     "category": "Productivity",
     "capabilities": [
@@ -29,9 +29,9 @@
     ],
     "websiteURL": "https://imem.xin",
     "defaultPrompt": [
-      "Remember this for me in iMem.",
-      "Find my recent iMem memories.",
-      "Schedule this and remind me beforehand."
+      "Save this reference to my iMem notes.",
+      "Find my saved iMem notes.",
+      "Add this event to my iMem schedule and remind me beforehand."
     ],
     "brandColor": "#7C3AED"
   }

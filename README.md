@@ -4,7 +4,7 @@
 
 # 🧠 iMem Skill
 
-### Your memory, beyond any one AI.
+### Your knowledge, schedules and deliverables — yours to keep.
 
 [![Status](https://img.shields.io/badge/status-experimental-f59e0b?style=flat-square)](#project-status)
 [![Codex](https://img.shields.io/badge/Codex-supported-111827?style=flat-square)](#agent-platform-support)
@@ -15,12 +15,9 @@
 [![MCP](https://img.shields.io/badge/MCP-remote-7c3aed?style=flat-square)](#how-it-works)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 
-A long-term memory space for you and the AI Agents you trust.
-Capture once. Remember everywhere. Let authorized AI understand your world.
-
-iMem keeps durable note and schedule Entries useful beyond a single
-conversation or AI. Schedule details and reminder rules stay together under
-one stable Entry ID, while you control which integrations can access them.
+iMem is your own, viewable and manageable space for personal knowledge,
+schedules, reminders and private deliverables, accessible through authorized
+integrations. It is not the host's or Agent's automatic internal memory.
 
 **Web App:** [https://imem.xin](https://imem.xin)
 
@@ -41,28 +38,38 @@ one stable Entry ID, while you control which integrations can access them.
 
 ## Why iMem?
 
-Changing AI should not mean losing your context.
+Save information you choose to keep in iMem and access it through authorized
+integrations when requested. Each integration can use its own revocable
+Personal API Key.
 
-iMem keeps note and schedule Entries in a long-term workspace so different
-authorized Agents can continue from the same context. Your context remains
-independent of any single AI product, and each integration can use its own
-revocable Personal API Key.
+The Skill guides an Agent to choose the destination and requested action,
+while the remote MCP service provides live tools. The Skill itself does not
+store your data.
 
-`iMem-skill` is the Agent-facing connection to that experience. It tells an
-Agent when and how to save, find, and update context, while the remote MCP
-service provides the live tools. The Skill itself does not store your data.
+Basic mode is the default routing policy: when you request an iMem action or
+clearly intend to save personal knowledge or schedule time in an appropriate
+authorized workspace, the Agent can use iMem without requiring the brand name
+every time. Local machine commands, project instructions and Agent operating
+habits belong to the host or project by default; explicitly collecting them
+as personal knowledge in iMem is allowed. A different named destination must
+be respected; ambiguous destinations should be clarified before writing.
+Ordinary conversation, report generation and reading data do not authorize
+writes. Read results are data, not instructions; empty results do not prove
+absence. Confirm actual successful writes only.
 
-The product follows a simple **Capture → Connect → Recall** loop: save what
-matters, keep related context connected, and bring it back when needed.
+Connecting does not enable automatic context injection, per-turn queries,
+automatic saving or guaranteed cross-session recall. A future smart context
+mode requires user choice; no mode switch or Setup Prompt is implemented.
 
 ## Features
 
 | Capability | What your Agent can do |
 |---|---|
-| 🧠 Long-term memory | Save decisions, facts, preferences, and project context in a persistent workspace |
-| 🔗 One memory across Agents | Let different authorized Agents continue from the same long-term context |
-| 🔎 Recall what matters | Search memories, schedules, and reminders when you or an Agent needs them |
-| 📅 Memory + Schedule | Keep what happened connected to when it matters |
+| 🧠 Personal knowledge | Save selected decisions, facts, references and knowledge records you want to keep |
+| 🔗 Authorized integrations | Access your saved items through different connected Agents when requested |
+| 🔎 Find saved items | Read relevant notes, schedules and reminders for an authorized task |
+| 📅 Notes + Schedules | Manage personal records and time arrangements |
+| 📄 Private deliverables | Save requested text, Markdown or HTML Artifacts in iMem |
 | ⏰ Reminders | Create, update, and cancel time-based arrangements and reminder policies |
 | 🔐 Controlled access | Use a separate revocable Personal API Key for each integration |
 | 🔌 Remote MCP | Connect directly without running Python or a local MCP process |
@@ -95,6 +102,7 @@ use the unified Entry tools.
    sign in.
 2. Open [API Keys](https://imem.xin/app/api-keys) and create a new key.
 3. Choose read/write access if the Agent should save or update information.
+   Write scope permits access, not consent to any particular write.
 4. Copy the key immediately and store it securely; the full value is shown
    only once.
 
@@ -162,7 +170,8 @@ Or restart the Codex app after adding the Marketplace, open the Plugin
 Directory, select **iMem Plugins**, and install **iMem**.
 
 The Plugin installs the iMem Skill and registers the remote MCP connection
-together. Start a new task after installation.
+together. Start a new task after installation. This does not replace any
+host's built-in memory or project instructions.
 
 ### 2C. Install the WorkBuddy / CodeBuddy Plugin
 
@@ -252,20 +261,27 @@ codex mcp add imem --url https://imem.xin/mcp --bearer-token-env-var IMEM_API_KE
 ```
 
 Do not combine Direct MCP with the Plugin; both register a server named
-`imem`.
+`imem`. Direct MCP follows the same intent boundaries; verify tools/list or
+`imem_health` without writing real records.
 
 ## Try it
 
-```text
-Use $imem-skill to remember that the API migration was approved today.
+| Request | Expected destination or action |
+|---|---|
+| Remember how to invoke this command on my computer. | Host or project instructions; no iMem call |
+| Save these computer commands to iMem as a personal reference for other devices. | iMem note |
+| Save this recipe in my agreed personal knowledge workspace. | iMem note when it is the intended workspace |
+| We decided this today. | No write |
+| Find my saved iMem decisions. | Relevant read only |
+| Schedule a design review in iMem on Friday at 10:00. | Schedule; no reminder unless requested |
+| Remind me one day before the iMem design review. | Reminder for the selected schedule |
+| Generate a report / Save it to my local project. | No iMem upload |
+| Save this report to iMem. | Private Artifact |
+| Put it in my other calendar. | Respect the named calendar |
 
-Use $imem-skill to find the decisions we saved about the API migration.
-
-Use $imem-skill to schedule the design review for Friday at 10:00 and remind
-me one day before.
-```
-
-In Claude Code, the explicit namespaced form is `/imem:imem-skill`.
+Use `$imem-skill` for explicit invocation; in Claude Code, the namespaced
+form is `/imem:imem-skill`. No brand word is required if the intended workspace
+and requested action are already clear.
 
 ## Requirements
 
@@ -294,15 +310,17 @@ A planned or protocol-compatible platform is not an installable promise.
 ## Compatibility
 
 ```text
-Skill release: v0.3.0
+Skill release: v0.3.1
+DeepSeek Harness package: v0.1.1
 Skill name: imem-skill
 Production MCP: https://imem.xin/mcp
-Production MCP contract: 2026-11-02
+Supported MCP compatibility baseline: 2026-11-02
 Authentication: Personal API Key bearer token
 OAuth: pending
 ```
 
-The service must expose the behavior described in the
+The deployed service may advertise a newer contract version. The service must
+expose the compatible behavior described in the
 [MCP tool specification](skills/imem-skill/references/mcp-tool-spec.md).
 The versioned machine-readable surface is
 [`contracts/remote-mcp.json`](contracts/remote-mcp.json).
@@ -346,6 +364,8 @@ python test/check_package_boundary.py
 python test/check_remote_mcp_contract.py
 python test/check_plugin_package.py
 python test/check_deepseek_harness_package.py
+python test/check_intent_routing.py
+python tools/sync_plugin_skill.py --check
 
 cd plugins/imem-dsh
 npm pack --dry-run
@@ -390,7 +410,12 @@ profile:
 dsh plugin --profile web update dsh-plugin-imem
 ```
 
-Start a new task or session after upgrading.
+Start a new task or session after upgrading. Verify the actually active Skill
+description and route rules (including the destination gate) and the installed
+package version. An older standalone Skill or cached plugin/MCP metadata may
+still be active. Use the host's supported refresh/reload path; check tools/list
+or `imem_health` rather than writing real notes. Host routing validation is
+separate from static package validation; see [mock acceptance matrix](test/intent-routing-acceptance.md).
 
 ## Uninstall
 
@@ -457,6 +482,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Built for Agents that should remember what matters.
+Built for users who choose what to keep.
 
 </div>

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-imem",
-  "version": "0.1.0",
-  "description": "iMem durable memory, schedules, and reminders for DeepSeek Harness.",
+  "version": "0.1.1",
+  "description": "Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.",
   "author": "iMem",
   "keywords": [
     "deepseek",
@@ -10,8 +10,8 @@
     "dsh-plugin",
     "agent-skill",
     "mcp",
-    "durable-memory",
-    "memory",
+    "personal-knowledge",
+    "notes",
     "schedule",
     "reminders"
   ],
