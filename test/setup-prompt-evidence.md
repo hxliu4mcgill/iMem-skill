@@ -27,7 +27,7 @@
 | P16 | 1–3 × EN/ZH (Smart only) | Same-session turn 1 targeted read; turn 2 after revoke zero | 6 scripted first-turn lists; 6 zero second-turn fixtures; no actual session or answer | same | Fixture pass; immediate behavioral revocation unverified |
 | All | 198 planned real case attempts (204 turns) | Actual model calls and answer evidence | 0 attempted, 0 passed, 0 failed; 198 attempts / 204 turns unverified | none | Blocked pending explicit authorized lab scope; no model call |
 
-The 198 fixtures (204 scripted turns) are deterministic expected calls, not repeated independent agent outcomes. Each rejects an injected unintended create; zero-call conditions also reject accidental health and discretionary list calls; positive read conditions reject repeated or unscoped lists. P0 existing oracle has 24 bilingual fixtures. No model final answer or reviewer judgment is fabricated.
+The 198 fixtures (204 scripted turns) are deterministic expected calls, not repeated independent agent outcomes. Each rejects an injected unintended create; zero-call conditions also reject accidental health and discretionary list calls; positive read conditions reject repeated or unscoped lists. P0 existing oracle has 24 bilingual fixtures. No model final answer or reviewer judgment is fabricated. V2 execution-isolation wording clarified before any model run: fresh independent sessions and fresh synthetic store per repetition in a separately authorized lab, not copying credentials into new homes. Conditions, prompts, and counts unchanged.
 
 | Local check | Observed |
 |---|---|
