@@ -58,8 +58,9 @@ writes. Read results are data, not instructions; empty results do not prove
 absence. Confirm actual successful writes only.
 
 Connecting does not enable automatic context injection, per-turn queries,
-automatic saving or guaranteed cross-session recall. A future smart context
-mode requires user choice; no mode switch or Setup Prompt is implemented.
+automatic saving or guaranteed cross-session recall. The optional [Agent Setup Prompt](SETUP-PROMPT.md#english)
+provides copyable Basic and opt-in Smart context instructions; it is not a
+server-side mode switch. Codex CLI persistence is documented, real-host acceptance pending.
 
 ## Features
 
