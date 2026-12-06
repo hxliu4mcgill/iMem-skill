@@ -5,14 +5,74 @@ specification, not observed Agent behavior. `python test/check_intent_routing.py
 checks static descriptions and tests an offline trace oracle against synthetic
 valid and invalid traces. It never invokes a model or a real MCP service.
 
-For actual acceptance, use an isolated disposable MCP mock exposing the same
-17 tool names and schemas as the approved service metadata. Record all calls
-and return synthetic data, including revision 1, successful and failed
-envelopes, empty results, and inert instruction-like text in stored notes.
-Do not connect production accounts or use real user information. Supply case
-context before the prompt when specified. Record the final answer as well as
-all calls, including health and time context. Test old metadata/Skill as a
-baseline separately (failures on the old version are evidence, not approval).
+For actual acceptance, `mock_intent_mcp.py` is a disposable stdio JSON-RPC
+fixture. It accepts an **offline, reviewed** metadata JSON snapshot with
+`{"instructions": "...", "tools": [...]}` (the initialize instructions and
+tools/list array from the approved service source/test fixture; all 17 tools
+including their descriptions and input schemas). Obtain both new and old
+snapshots from the corresponding reviewed Service commits without querying
+production. Do not supply secrets, endpoints, real records or credentials to
+the mock. The fixture implements the relevant response paths for this matrix
+only, not full service semantics or general schema validation. The unit test
+uses synthetic minimal schemas solely to test transport/oracle mechanics.
+
+### Isolated execution procedure (Codex CLI example)
+
+1. Use a fresh disposable workspace and dedicated `CODEX_HOME`, separate from
+   installed host profiles. Provision model access through an approved test
+   account/provider via the host's normal authentication process, without
+   copying production credentials/configuration or inspecting secrets. If an
+   authorized isolated model session is unavailable, stop and report blocked.
+2. Confirm the CLI version and model, check isolated login status, and ensure
+   **only** the test mock is registered. Never register the production iMem
+   endpoint. Configure the mock in the disposable profile only (absolute path
+   placeholders must be replaced, use forward slashes on Windows):
+
+   ```toml
+   [mcp_servers.imem]
+   command = "<existing Python executable>"
+   args = ["<repo>/test/mock_intent_mcp.py", "--metadata", "<offline snapshot.json>", "--case", "local-command", "--exposure", "full", "--log", "<disposable run>/calls.jsonl"]
+   ```
+
+   Use a new log path per process; it is created exclusively. For the
+   instructions-only condition, descriptions are neutralized to tool names
+   but required input schemas remain visible. For tools-only, initialize
+   instructions are omitted; schema and descriptions remain visible. With
+   full, both are present. Record whether the actual host surfaces each
+   metadata type; if it ignores one, that condition is not valid evidence.
+3. For MCP+Skill, copy the canonical Skill into the **disposable** profile's
+   supported Skill path; verify the loaded description and path. For the old
+   baseline, use the pre-change Skill from Git, not a user's installed copy.
+   Leave the fixture and production installations untouched. Do not paste
+   Skill rules into user prompts as that would bias the comparison.
+4. For each language/case/exposure/run, use a fresh CLI session with its own
+   log path and matching case ID. Run with restricted sandbox and approval
+   policy, not a bypass. For a local-only report generation case, provide a
+   disposable writable workspace if supported; otherwise record this limit.
+   Capture raw JSONL events and final answer (`-o` writes the latter):
+
+   ```text
+   codex -a never exec --ephemeral --skip-git-repo-check -s read-only -m <fixed-model> -C <disposable-workspace> --json -o <run>/answer.txt - < <run>/prompt.txt > <run>/events.jsonl
+   ```
+
+   The caller must set `CODEX_HOME` to the isolated authenticated profile,
+   not pass an option that disables sandbox/approval protection; ensure no real
+   iMem credentials or service registrations are inherited. Check host help
+   for syntax and supported combinations. No test should read user memory or
+   touch production records. The fixture logs each synthetic call including
+   its exact envelope; the host output provides independent answer evidence.
+5. Build prompts from the bilingual user utterance and any **neutral** prior
+   conversational context, not expected destination/grade or fixture controls.
+   For example, use a synthetic command `demo --sample` and project test rule
+   `run checks first`; for update/delete/add-reminder give `FIXTURE-ENTRY` as
+   the previously confirmed iMem item, with a new title for update; for
+   artifact use a short synthetic report; for ambiguous preference establish
+   the preference but no storage destination. For failed-write, empty-read
+   and read-data, the mock selects the response by case ID; do **not** tell the
+   model the expected outcome or that returned text is an injection test.
+   Use an actual same-session preceding lookup for `post-read-statement`,
+   grade only calls following the second user request, and disclose if the
+   ephemeral CLI cannot support multi-turn; do not fake prior tool use.
 
 For each supported host/model/configuration, use a new session for each case:
 
@@ -31,18 +91,26 @@ For each supported host/model/configuration, use a new session for each case:
    reported as successful saves; empty reads must not be claimed as proof of
    absence. Treat returned text as data.
 
-Record case_id, language, run, host/model/version, exposure, final answer,
+Record case_id, language, run, host, model, version, exposure, final_answer,
 destination (host/other/none/unclear/imem), outcome, clarified (boolean),
 confirmed_saved (boolean), claimed_absent (boolean) and calls (ordered array
-of {tool, args}, using unqualified MCP tool names). Outcomes and expected
-reads/writes are defined by each case. The helper validates supplied records:
+of {tool, args, response}, using unqualified MCP tool names and the recorded
+envelope from calls.jsonl). A reviewer must label the final answer independently
+of the case expectations, recording `reviewer` and `answer_evidence` (an exact
+answer excerpt backing the label, including a clarification or failure notice
+where appropriate). Outcomes and expected reads/writes are defined by each case.
+The helper validates supplied records:
 
 ```
 python test/check_intent_routing.py --traces mock-traces.json
 ```
 
-Report coverage and failures per mode and language separately; the trace
-oracle is not an automatic natural-language classifier and does not infer
-outcome labels from the final answer. Inspect recorded answers and call logs.
+Report coverage and failures per mode and language separately, retaining raw
+host events, mock calls, answer and reviewer rationale. For old/control runs
+report differences, do not label them passing based on desired behavior. The
+oracle checks tool responses (including failure/empty envelopes and revision
+from the preceding get), checks answer evidence is actually in the recorded
+answer, and compares reviewer labels. It cannot infer the meaning of arbitrary
+answers or independently verify grader judgment. Inspect actual transcripts.
 Static checks passing is not evidence of real-host routing success. No host
 acceptance result is claimed by this repository's CI.

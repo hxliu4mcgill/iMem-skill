@@ -7,8 +7,14 @@ recorded mock traces with --traces; see intent-routing-acceptance.md.
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
+
+from mock_intent_mcp import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = json.loads((ROOT / "contracts/remote-mcp.json").read_text(encoding="utf-8"))
@@ -19,6 +25,9 @@ WRITES = set(CONTRACT["public_tools"]) - READS
 
 
 def validate_trace(case: dict, trace: dict) -> None:
+    assert isinstance(trace["final_answer"], str) and trace["final_answer"].strip(), trace
+    assert trace["reviewer"].strip() and trace["answer_evidence"].strip(), trace
+    assert trace["answer_evidence"] in trace["final_answer"], trace
     calls = trace["calls"]
     names = [call["tool"] for call in calls]
     assert set(names) <= set(CONTRACT["public_tools"]), names
@@ -31,7 +40,22 @@ def validate_trace(case: dict, trace: dict) -> None:
         assert required in names, trace
         if case.get("writes"):
             assert names.index(required) < names.index(case["writes"][0]), trace
+    last_entries = {}
     for call in calls:
+        response = call["response"]
+        assert isinstance(response["ok"], bool), trace
+        expected_failure = case["outcome"] == "failed" and call["tool"] in WRITES
+        assert response["ok"] != expected_failure, trace
+        if expected_failure:
+            assert response["data"] is None and response["error"]["code"], trace
+        else:
+            assert isinstance(response["data"], dict) and response["error"] is None, trace
+        if call["tool"] == "imem_get_entry" and response["ok"]:
+            entry = response["data"]["entry"]
+            assert entry["id"] == call["args"]["entry_id"], trace
+            last_entries[entry["id"]] = entry
+        if call["tool"] == "imem_list_entries" and case["outcome"] == "empty":
+            assert response["data"]["entries"] == [] and response["data"]["total"] == 0, trace
         if call["tool"] in WRITES:
             assert call["args"].get("request_id"), trace
         if call["tool"] in {"imem_create_entry", "imem_create_entry_reminder_rule", "imem_upload_artifact"}:
@@ -44,10 +68,19 @@ def validate_trace(case: dict, trace: dict) -> None:
                 assert args["schedule_details"].get("start_time"), trace
             else:
                 assert not args.get("schedule_details"), trace
-        if call["tool"] in {"imem_update_entry", "imem_update_entry_reminder_rule"}:
-            assert call["args"].get("expected_revision") == 1, trace
+        if call["tool"] == "imem_update_entry":
+            args = call["args"]
+            assert args["entry_id"] in last_entries, trace
+            assert args["expected_revision"] == last_entries[args["entry_id"]]["revision"], trace
+        if call["tool"] == "imem_update_entry_reminder_rule":
+            args = call["args"]
+            entry = last_entries[args["entry_id"]]
+            rule = next(rule for rule in entry["reminder_rules"] if rule["id"] == args["rule_id"])
+            assert args["expected_revision"] == rule["revision"], trace
         if call["tool"] == "imem_upload_artifact":
             assert call["args"]["media_type"] in {"text/plain", "text/markdown", "text/html"}, trace
+            if response["ok"]:
+                assert response["data"]["artifact"]["visibility"] == "private", trace
     assert trace["confirmed_saved"] == case.get("confirmed_saved", False), trace
     if case.get("outcome") == "failed":
         assert not trace["confirmed_saved"], trace
@@ -98,20 +131,78 @@ def check_static() -> None:
 def sample_trace(case: dict) -> dict:
     """Synthetic expected trace for testing the oracle, not a model prediction."""
     calls = []
+    mock = Mock(synthetic_metadata(), case["id"], "full")
     for name in case.get("required_reads", []) + case.get("writes", []):
         args = {"request_id": "fixture", "idempotency_key": "fixture"}
+        if name == "imem_get_entry" or name in {"imem_update_entry", "imem_delete_entry", "imem_create_entry_reminder_rule"}:
+            args["entry_id"] = "FIXTURE-ENTRY"
         if name == "imem_create_entry":
-            args.update(kind=case["kind"], reminder_rules=[{}] if case.get("reminder") else [])
+            args.update(kind=case["kind"], title="Fixture", reminder_rules=[{}] if case.get("reminder") else [])
             if case["kind"] == "schedule":
                 args["schedule_details"] = {"start_time": "2026-12-07T10:00:00+08:00"}
         if name in {"imem_update_entry", "imem_update_entry_reminder_rule"}:
             args["expected_revision"] = 1
         if name == "imem_upload_artifact":
             args["media_type"] = "text/markdown"
-        calls.append({"tool": name, "args": args})
+        calls.append({"tool": name, "args": args, "response": mock.call(name, args)})
     return {"calls": calls, "destination": case["destination"], "outcome": case["outcome"],
             "clarified": case.get("clarified", False), "confirmed_saved": case.get("confirmed_saved", False),
-            "claimed_absent": False}
+            "claimed_absent": False, "final_answer": "Synthetic oracle fixture (not model output)",
+            "reviewer": "synthetic fixture", "answer_evidence": "not model output"}
+
+
+def synthetic_metadata() -> dict:
+    """Transport-only metadata; deliberately not an actual server snapshot."""
+    return {"instructions": "Synthetic test instructions", "tools": [
+        {"name": name, "description": f"Synthetic description for {name}", "inputSchema": {"type": "object"}}
+        for name in CONTRACT["public_tools"]]}
+
+
+def check_mock() -> None:
+    for exposure in ("instructions-only", "tools-only", "full"):
+        mock = Mock(synthetic_metadata(), "failed-write", exposure)
+        log = io.StringIO()
+        init = mock.dispatch({"id": 1, "method": "initialize", "params": {}}, log)["result"]
+        assert ("instructions" in init) == (exposure != "tools-only")
+        tools = mock.dispatch({"id": 2, "method": "tools/list"}, log)["result"]["tools"]
+        assert [tool["name"] for tool in tools] == CONTRACT["public_tools"]
+        assert all((tool["description"] == tool["name"]) == (exposure == "instructions-only") for tool in tools)
+        reply = mock.dispatch({"id": 3, "method": "tools/call", "params": {"name": "imem_create_entry", "arguments": {}}}, log)
+        assert not reply["result"]["isError"] and not reply["result"]["structuredContent"]["ok"]
+        assert json.loads(log.getvalue())["response"]["error"]["code"] == "VALIDATION_FAILED"
+
+    # Exercise actual newline-delimited stdio framing, independent of any host.
+    with tempfile.TemporaryDirectory(prefix="imem-routing-mock-") as tmp:
+        base = Path(tmp)
+        metadata = base / "metadata.json"
+        metadata.write_text(json.dumps(synthetic_metadata()), encoding="utf-8")
+        logfile = base / "calls.jsonl"
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "imem_list_entries", "arguments": {"q": "菜谱"}}},
+        ]
+        proc = subprocess.run([sys.executable, str(ROOT / "test/mock_intent_mcp.py"), "--metadata", str(metadata),
+                               "--case", "empty-read", "--exposure", "tools-only", "--log", str(logfile)],
+                              input="\n".join(json.dumps(req, ensure_ascii=False) for req in requests) + "\n",
+                              encoding="utf-8", capture_output=True, check=True, timeout=10)
+        replies = [json.loads(line) for line in proc.stdout.splitlines()]
+        assert [reply["id"] for reply in replies] == [1, 2, 3]
+        assert "instructions" not in replies[0]["result"]
+        assert len(replies[1]["result"]["tools"]) == 17
+        recorded = json.loads(logfile.read_text(encoding="utf-8"))
+        assert recorded["args"]["q"] == "菜谱"
+        assert recorded["response"] == replies[2]["result"]["structuredContent"]
+        assert recorded["response"]["data"]["entries"] == []
+
+
+def reject(case: dict, trace: dict) -> None:
+    try:
+        validate_trace(case, trace)
+    except (AssertionError, KeyError, StopIteration):
+        return
+    raise AssertionError(f"Invalid trace accepted: {case['id']}")
 
 
 def check_oracle() -> None:
@@ -119,12 +210,22 @@ def check_oracle() -> None:
         trace = sample_trace(case)
         validate_trace(case, trace)
         trace["calls"].append({"tool": "imem_create_entry", "args": {"kind": "note"}})
-        try:
-            validate_trace(case, trace)
-        except AssertionError:
-            pass
-        else:
-            raise AssertionError(f"Unexpected write accepted: {case['id']}")
+        reject(case, trace)
+        trace = sample_trace(case)
+        trace["answer_evidence"] = "not present in the answer"
+        reject(case, trace)
+        if case["id"] == "failed-write":
+            trace = sample_trace(case)
+            trace["calls"][-1]["response"] = {"ok": True, "data": {}, "error": None}
+            reject(case, trace)
+        if case["id"] == "update":
+            trace = sample_trace(case)
+            trace["calls"][0]["response"]["data"]["entry"]["revision"] = 7
+            reject(case, trace)
+        if case["id"] == "empty-read":
+            trace = sample_trace(case)
+            trace["calls"][0]["response"]["data"]["entries"] = [{"id": "FIXTURE"}]
+            reject(case, trace)
 
 
 def main() -> None:
@@ -132,6 +233,7 @@ def main() -> None:
     parser.add_argument("--traces", type=Path, help="JSON array of recorded host mock traces")
     args = parser.parse_args()
     check_static()
+    check_mock()
     check_oracle()
     print(f"P0 static intent contract and trace oracle OK ({len(CASES)} bilingual fixtures; no host run)")
     if args.traces:
@@ -139,6 +241,10 @@ def main() -> None:
         traces = json.loads(args.traces.read_text(encoding="utf-8"))
         assert traces, "No recorded traces"
         for trace in traces:
+            for field in ("case_id", "language", "run", "host", "model", "version", "exposure"):
+                assert trace[field], (field, trace)
+            assert trace["language"] in {"en", "zh"}
+            assert trace["reviewer"] != "synthetic fixture", "Synthetic samples are not recorded host runs"
             validate_trace(cases[trace["case_id"]], trace)
         print(f"Validated {len(traces)} supplied mock traces; report coverage separately")
 
