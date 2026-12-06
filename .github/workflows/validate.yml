@@ -35,12 +35,29 @@ jobs:
       - name: Validate DeepSeek Harness package
         run: python test/check_deepseek_harness_package.py
 
+      - name: Set up supported DSH Node runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate managed DSH connector with synthetic host capabilities
+        run: |
+          node --check plugins/imem-dsh/index.js
+          node test/check_deepseek_harness_runtime.mjs
+
       - name: Validate P0 intent routing contract and offline trace oracle
         run: python test/check_intent_routing.py
 
       - name: Inspect DeepSeek Harness npm package
         working-directory: plugins/imem-dsh
         run: npm pack --dry-run
+
+      - name: Install packed DSH candidate offline and exercise its local entry
+        run: |
+          pack_dir="$(mktemp -d)"
+          npm pack ./plugins/imem-dsh --offline --ignore-scripts --pack-destination "$pack_dir"
+          npm install --offline --ignore-scripts --no-audit --no-fund --no-package-lock --prefix "$pack_dir/install" "$pack_dir/dsh-plugin-imem-0.2.1.tgz"
+          node test/check_deepseek_harness_runtime.mjs "$pack_dir/install/node_modules/dsh-plugin-imem"
 
       - name: Check Plugin Skill mirror
         run: python tools/sync_plugin_skill.py --check

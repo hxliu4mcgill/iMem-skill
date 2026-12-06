@@ -226,30 +226,29 @@ Hermes' built-in memory provider.
 
 In DeepSeek Harness Desktop:
 
-1. Open **Plugins** and choose **Add plugin**.
-2. Enter `dsh-plugin-imem` and choose **Install**.
-3. Create or edit `%USERPROFILE%\.dsh\.env` on Windows (or `~/.dsh/.env` on
-   macOS and Linux) and add:
-
-   ```dotenv
-   IMEM_API_KEY=your-api-key
-   ```
-
-4. Completely restart DeepSeek Harness and start a new session.
+1. Open **Plugins**, choose **Add plugin**, and enter `dsh-plugin-imem`.
+2. Verify the installed package version and fully restart DeepSeek Harness.
+3. If the account section is available, choose **Connect iMem**, then approve
+   the intended access in the browser. DSH handles OAuth authorization and
+   refresh; connecting does not authorize automatic saving or recall.
+4. If the account section is unavailable (older DSH), use a Personal API Key:
+   put `IMEM_API_KEY=your-api-key` in `%USERPROFILE%\.dsh\.env` on Windows
+   or `~/.dsh/.env` on macOS/Linux, or preserve existing DSH credential-store
+   values and add the key under its refs. Restart DSH and start a new session.
 
 For the CLI / Web profile:
 
-```powershell
-$env:IMEM_API_KEY = "your-api-key"
+```bash
 dsh plugin --profile web add dsh-plugin-imem
 dsh web
 ```
 
-The bundle installs the canonical iMem Skill and registers the authenticated
-Streamable HTTP MCP connection together. The key is resolved through the DSH
-credential provider and is not stored in the package. Keep `.dsh/.env` private
-and never commit it. Source and package details are under
-[`plugins/imem-dsh/`](plugins/imem-dsh/).
+Use the same account section or API-key fallback, depending on host capability.
+The connector registers one authenticated Streamable HTTP MCP server named
+`imem` and installs the canonical Skill; do not add a second server. Keep
+credentials private. See [DSH bundle details](plugins/imem-dsh/) for the
+0.2.1 release candidate, compatibility and publication verification gates;
+do not assume npm latest already contains the reviewed P0 Skill.
 
 ### Direct MCP alternative
 
@@ -287,7 +286,7 @@ and requested action are already clear.
 
 For the recommended remote setup:
 
-- An iMem account and Personal API Key
+- An iMem account and Personal API Key (the managed DSH OAuth path does not require an API Key)
 - An Agent host with Streamable HTTP MCP and local Skill support
 - Network access to `https://imem.xin/mcp`
 
@@ -301,7 +300,7 @@ No local Python process or stdio MCP adapter is required.
 | Claude Code | GitHub Marketplace Plugin packaged; live install validation pending |
 | WorkBuddy / CodeBuddy | Compatible GitHub Marketplace Plugin packaged; live install validation pending |
 | Hermes Agent | Direct Skill and remote MCP installation documented; live install validation pending |
-| DeepSeek Harness | Native DSH bundle packaged and validated in an isolated DSH profile |
+| DeepSeek Harness | Managed connector candidate packaged and isolated mock/packed-install validated; Desktop account/browser verification pending |
 | Other Streamable HTTP MCP hosts | Protocol-compatible; not yet validated |
 | OpenCode, Cursor | Planned validation |
 
@@ -311,12 +310,12 @@ A planned or protocol-compatible platform is not an installable promise.
 
 ```text
 Skill release: v0.3.1
-DeepSeek Harness package: v0.1.1
+DeepSeek Harness package candidate: v0.2.1
 Skill name: imem-skill
 Production MCP: https://imem.xin/mcp
 Supported MCP compatibility baseline: 2026-11-02
-Authentication: Personal API Key bearer token
-OAuth: pending
+Ordinary Plugin compatibility: Personal API Key bearer token
+DSH connector: host-managed OAuth when supported, otherwise API-key fallback
 ```
 
 The deployed service may advertise a newer contract version. The service must
@@ -364,6 +363,7 @@ python test/check_package_boundary.py
 python test/check_remote_mcp_contract.py
 python test/check_plugin_package.py
 python test/check_deepseek_harness_package.py
+node test/check_deepseek_harness_runtime.mjs
 python test/check_intent_routing.py
 python tools/sync_plugin_skill.py --check
 
@@ -461,15 +461,16 @@ the integration's API Key in the Web App when it is no longer needed.
 
 - The project is experimental.
 - The repository does not deploy the iMem service or issue API keys.
-- OAuth is pending; current authentication uses user-created Personal API Keys.
+- Ordinary Plugin/Skill compatibility still uses user-created Personal API Keys. The DSH candidate preserves the published managed OAuth connector and API-key fallback; its npm release and real Desktop OAuth verification remain pending.
 - Reminder delivery channels depend on the deployed service.
 - Codex is the currently live-validated Agent path.
 - The Claude Code package and static contract are implemented; live install
   validation is pending on a machine with Claude Code.
 - WorkBuddy / CodeBuddy Marketplace entries and the Hermes installation path
   are implemented; live installation validation is pending.
-- The native DeepSeek Harness bundle is packaged, statically validated, and
-  installed successfully in an isolated DSH profile.
+- The original native DSH bundle was validated in an isolated DSH profile;
+  the managed connector candidate has isolated mock and packed-install checks.
+  Actual Desktop account/browser verification remains pending.
 
 ## Security
 
