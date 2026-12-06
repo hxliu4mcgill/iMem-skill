@@ -3,13 +3,13 @@
   "owner": {
     "name": "iMem"
   },
-  "description": "Official iMem plugins for CodeBuddy and WorkBuddy",
+  "description": "iMem personal workspace plugins for CodeBuddy and WorkBuddy",
   "plugins": [
     {
       "name": "imem",
       "source": "./plugins/imem",
-      "description": "Create and manage durable note and schedule Entries through iMem.",
-      "version": "0.3.0",
+      "description": "Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.",
+      "version": "0.3.1",
       "category": "productivity"
     }
   ]

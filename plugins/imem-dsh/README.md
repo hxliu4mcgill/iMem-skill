@@ -2,6 +2,7 @@
 
 This bundle installs the canonical iMem Agent Skill and connects DeepSeek
 Harness to the authenticated remote MCP service at `https://imem.xin/mcp`.
+Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.
 
 ## Requirements
 
@@ -60,12 +61,14 @@ the `.env` file private and never commit it.
 
 - The canonical `imem-skill` instructions and references
 - One authenticated Streamable HTTP MCP server named `imem`
-- Durable memory, Artifact, schedule, and reminder workflows backed by iMem
+- User-requested personal knowledge, private Artifact, schedule, and reminder workflows backed by iMem
 
 ## Verify
 
-Start a new Session and ask it to use the `imem-skill`. The MCP tools should be
-available under names beginning with `mcp__imem__`.
+Start a new Session, verify the active Skill version and inspect the MCP tools
+(names beginning with `mcp__imem__`). Ask it to check iMem availability using
+`imem_health` only; no real notes or reminders need to be created. Check for
+older standalone Skill copies or cached metadata if the description is stale.
 
 Do not install a second MCP entry named `imem`; DeepSeek Harness rejects
 duplicate server names in the same scope.

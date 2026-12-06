@@ -1,13 +1,15 @@
 # iMem Product Language
 
-iMem is a Workspace Memory System for individuals and teams.
+iMem is a user-owned, viewable and manageable personal knowledge, schedule,
+reminder and private deliverable workspace for individuals and teams, not a
+host or Agent automatic internal memory system.
 
 ## Canonical Domain Language
 
 Use `Entry` as the technical identity for every independently manageable item:
 
 ```text
-Entry(kind=note)     durable note, fact, decision, preference, or context
+Entry(kind=note)     durable note or user-selected knowledge record
 Entry(kind=schedule) time-based content with schedule_details
 ScheduleDetails      one-to-one details nested under a Schedule Entry
 ReminderRule         zero-to-many policies nested under a Schedule Entry
@@ -28,7 +30,7 @@ and reminder-rule workflows. Do not ask an Agent to correlate `memory_id` with
 Use natural words that match the user's intent:
 
 ```text
-note or memory          for a durable note Entry
+note or knowledge record for a durable note Entry
 schedule or event       for a Schedule Entry
 reminder                for a Reminder Rule attached to a Schedule Entry
 workspace               instead of assuming family
@@ -44,10 +46,19 @@ an automatic overwrite as safe.
 
 ## Default Assumptions
 
+Use the term memory only when matching the user's language or explaining legacy
+compatibility. Distinguish personal project knowledge from project instructions.
+Basic mode is the default routing policy; no automatic injection, per-turn
+queries, automatic saving or guaranteed cross-session recall. A future smart
+context mode requires user choice; no Setup Prompt or switch is implemented.
+
 Do not assume:
 
 ```text
 every workspace is a family
+connecting grants permission for any write
+a read or ordinary statement authorizes saving
+local machine, project, or Agent instructions belong in iMem by default
 every note has a date
 every note needs schedule details or a reminder rule
 a reminder is an independently manageable top-level Entry

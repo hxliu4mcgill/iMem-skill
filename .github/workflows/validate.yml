@@ -35,6 +35,9 @@ jobs:
       - name: Validate DeepSeek Harness package
         run: python test/check_deepseek_harness_package.py
 
+      - name: Validate P0 intent routing contract and offline trace oracle
+        run: python test/check_intent_routing.py
+
       - name: Inspect DeepSeek Harness npm package
         working-directory: plugins/imem-dsh
         run: npm pack --dry-run
@@ -47,6 +50,7 @@ jobs:
           python -m py_compile \
             test/check_package_boundary.py \
             test/check_deepseek_harness_package.py \
+            test/check_intent_routing.py \
             test/check_plugin_package.py \
             test/check_publication_layout.py \
             test/check_remote_mcp_contract.py \

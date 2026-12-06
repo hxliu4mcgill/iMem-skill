@@ -1,12 +1,12 @@
 interface:
   display_name: "iMem"
-  short_description: "Manage durable Entries, schedules, reminders, and Artifacts"
-  default_prompt: "Use $imem-skill to create, find, or manage a durable note or schedule Entry."
+  short_description: "Your personal knowledge, schedules and private deliverables"
+  default_prompt: "Use $imem-skill to save or manage my chosen personal knowledge, schedules, reminders or private deliverables in iMem."
 
 dependencies:
   tools:
     - type: "mcp"
       value: "imem"
-      description: "Authenticated iMem Entry, occurrence, reminder-rule, and Artifact tools"
+      description: "Authenticated iMem Entry and Artifact tools for the user's own workspace, not host memory"
       transport: "streamable_http"
       url: "https://imem.xin/mcp"

@@ -1,7 +1,7 @@
 {
   "name": "imem",
-  "version": "0.3.0",
-  "description": "Create and manage durable note and schedule Entries through iMem.",
+  "version": "0.3.1",
+  "description": "Manage your own personal knowledge, schedules, reminders and private deliverables in iMem. Save information you choose to keep in iMem. Connecting does not enable automatic saving or recall, and iMem is not the host's internal memory.",
   "author": {
     "name": "hxliu4mcgill",
     "url": "https://github.com/hxliu4mcgill"
@@ -10,7 +10,7 @@
   "repository": "https://github.com/hxliu4mcgill/iMem-skill",
   "license": "MIT",
   "keywords": [
-    "memory",
+    "personal-knowledge",
     "schedule",
     "reminder",
     "mcp"
@@ -20,7 +20,7 @@
     "api_key": {
       "type": "string",
       "title": "iMem API Key",
-      "description": "Create a Personal API Key at https://imem.xin/app/api-keys",
+      "description": "Create a Personal API Key at https://imem.xin/app/api-keys. Access does not enable automatic saving or recall.",
       "sensitive": true,
       "required": true
     }
