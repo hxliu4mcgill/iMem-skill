@@ -53,9 +53,13 @@ Authentication and write scopes permit access; they do not authorize a mutation.
   failures or uncertain outcomes honestly.
 
 Basic mode is the default policy: use iMem for the user's intended operations.
+Do not proactively suggest saving in Basic.
 Connecting does not enable automatic context injection, per-turn queries,
-automatic saving, or guaranteed cross-session recall. A future smart context
-mode requires user choice; do not claim a mode switch or Setup Prompt exists.
+automatic saving, or guaranteed cross-session recall. A user-installed Setup
+Prompt may explicitly opt into Smart context: only task-relevant minimal reads
+in user-authorized categories and suggestions to save that require explicit
+consent before any write. Without that opt-in, or after revocation, use Basic.
+This is host instruction guidance, not a service-side mode switch.
 
 Only after the destination and action are established, choose the capability:
 

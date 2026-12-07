@@ -48,6 +48,9 @@ jobs:
       - name: Validate P0 intent routing contract and offline trace oracle
         run: python test/check_intent_routing.py
 
+      - name: Validate Setup Prompt documents and synthetic call fixtures
+        run: python test/check_setup_prompt.py
+
       - name: Inspect DeepSeek Harness npm package
         working-directory: plugins/imem-dsh
         run: npm pack --dry-run

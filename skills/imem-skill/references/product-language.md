@@ -49,8 +49,10 @@ an automatic overwrite as safe.
 Use the term memory only when matching the user's language or explaining legacy
 compatibility. Distinguish personal project knowledge from project instructions.
 Basic mode is the default routing policy; no automatic injection, per-turn
-queries, automatic saving or guaranteed cross-session recall. A future smart
-context mode requires user choice; no Setup Prompt or switch is implemented.
+queries, automatic saving or guaranteed cross-session recall. Smart context
+requires explicit user opt-in via a Setup Prompt; minimal relevant reads in
+authorized categories and suggestions requiring explicit consent before writes.
+Revocation restores Basic; no server-side mode switch.
 
 Do not assume:
 
